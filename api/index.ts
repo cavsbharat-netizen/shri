@@ -1,4 +1,3 @@
-// @ts-ignore
-import pkg from "../dist/server.cjs";
-export default pkg.app;
+import { app } from "../server";
+export default app;
 
