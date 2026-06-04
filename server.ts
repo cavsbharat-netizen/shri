@@ -9,8 +9,8 @@ import { WhatsAppEngine } from "./whatsapp-engine";
 
 dotenv.config();
 
-const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
-const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "").trim();
+const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").trim();
+const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 
 export const isSupabaseConfigured = (): boolean => {
   if (!supabaseUrl || !supabaseKey) return false;
@@ -123,8 +123,21 @@ function startServer() {
     next();
   });
 
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+  // In Vercel environments, @vercel/node already consumes the stream and parses req.body before it reaches Express.
+  // Running express.json() / express.urlencoded() again on a consumed stream will cause requests to hang indefinitely.
+  app.use((req, res, next) => {
+    if (process.env.VERCEL && req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+      return next();
+    }
+    express.json({ limit: '50mb' })(req, res, next);
+  });
+
+  app.use((req, res, next) => {
+    if (process.env.VERCEL && req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+      return next();
+    }
+    express.urlencoded({ limit: '50mb', extended: true })(req, res, next);
+  });
   const PORT = 3000;
 
   // Middleware to log Supabase config state (non-blocking in-memory fallback enabled)

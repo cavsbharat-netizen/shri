@@ -4,8 +4,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
-const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "").trim();
+const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").trim();
+const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 
 export const isSupabaseConfigured = (): boolean => {
   if (!supabaseUrl || !supabaseKey) return false;
@@ -226,6 +226,10 @@ export class WhatsAppEngine {
 
   // Periodic Scheduler for Scheduled Messages
   private startScheduler() {
+    if (process.env.VERCEL || process.env.NETLIFY) {
+      console.log("WhatsApp Engine: Scheduler disabled in Vercel/Netlify serverless mode.");
+      return;
+    }
     setInterval(async () => {
       if (!supabaseUrl || !supabaseKey) return;
       try {
