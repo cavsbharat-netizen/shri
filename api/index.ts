@@ -1,18 +1,14 @@
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
+import { app } from "../server";
 
-let app;
-try {
-  // @ts-ignore
-  const pkg = require("../dist/server.cjs");
-  app = pkg.app;
-} catch (err) {
-  // During local development or initial build linting, fall back to TS raw import
-  // @ts-ignore
-  const { app: tsApp } = require("../server");
-  app = tsApp;
-}
+// Disable automatic body parsing on Vercel so that our Express app natively handles the raw stream
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
 
 export default app;
+
+
 
 

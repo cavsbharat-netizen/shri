@@ -123,21 +123,8 @@ function startServer() {
     next();
   });
 
-  // In Vercel environments, @vercel/node already consumes the stream and parses req.body before it reaches Express.
-  // Running express.json() / express.urlencoded() again on a consumed stream will cause requests to hang indefinitely.
-  app.use((req, res, next) => {
-    if (process.env.VERCEL && req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
-      return next();
-    }
-    express.json({ limit: '50mb' })(req, res, next);
-  });
-
-  app.use((req, res, next) => {
-    if (process.env.VERCEL && req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
-      return next();
-    }
-    express.urlencoded({ limit: '50mb', extended: true })(req, res, next);
-  });
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ limit: '50mb', extended: true }));
   const PORT = 3000;
 
   // Middleware to log Supabase config state (non-blocking in-memory fallback enabled)
